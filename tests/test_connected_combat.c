@@ -167,6 +167,7 @@ static int trainingDelayStarted;
 static void SDLCALL operateTrainingMission(void *unused)
 {
     SDL_Event key;
+    static uint16_t lastInputX,lastInputY;
     uint16_t x=CrescentHawkMapPositionX,y=CrescentHawkMapPositionY;
     (void)unused; check(SDL_IsMainThread());
     /* Observe progress on every callback, including the input quiet interval.
@@ -184,8 +185,13 @@ static void SDLCALL operateTrainingMission(void *unused)
     /* The scripted operator must not flood unconsumed movement keys while
      * original synchronous sound is playing; it is not a live-input count. */
     if(SDLBackend_SoundEffectActive()) return;
-    if(SDL_GetTicks()<nextTrainingInput) return;
+    /* A changed position confirms the previous step was consumed. Keep the
+     * quiet interval for retries at the same tile, including queued callbacks
+     * during input drains and the southeast acknowledgement dialog. */
+    if(SDL_GetTicks()<nextTrainingInput
+        && (trainingDelayUpdates || (x==lastInputX && y==lastInputY))) return;
     if(getenv("CHI_TEST_SLOW_OPERATOR")) SDL_Delay(12);
+    lastInputX=x; lastInputY=y;
     nextTrainingInput=SDL_GetTicks()+OperatorQuietMilliseconds;
     if(x<TrainingMarchEndX && !trainingReturning && y==TrainingMarchY) return;
     /* Callback count is a host scheduling budget, not consumed game input.
@@ -222,12 +228,14 @@ static void runTrainingMission(void)
     SDLBackend_RetracesPerSecond=1000;
     savedTrainingTile=MapFileTiles[TrainingTemporaryTileIndex];
     SelectedTrainingMech=0; PersistentState.bytes[0]=Mission_SoutheastCorner;
-    trainingReturning=trainingInputs=0;
+    trainingReturning=trainingInputs=0; nextTrainingInput=0;
     /* Observe the original world-update phase, not posted keys: native drains
      * can discard batches. Modulo sampling may undercount full wraps, never
-     * count an unconsumed key as a mission update. Leave a late-return margin. */
+     * count an unconsumed key as a mission update. */
     trainingDelayStarted=0;
-    trainingDelayUpdates=2*(TrainingSoutheastPassTime+TrainingLocustTimeAllowance+1);
+    /* Each update at the starting tile adds one tick to the mission timer.
+     * Wait one tick beyond the Locust cutoff before starting the round trip. */
+    trainingDelayUpdates=TrainingSoutheastPassTime+TrainingLocustTimeAllowance+1;
     timer=SDL_AddTimer(10,requestTrainingInput,NULL); check(timer!=0);
     Citadel_Building_Dialogs(CitadelAction_StartTraining);
     check(SDL_RemoveTimer(timer));
