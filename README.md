@@ -127,7 +127,7 @@ CrescentHawksInception.ini
 ```
 
 SDL3 is linked statically. The package contains no copyrighted game data.
-`build-release/CrescentHawksInception-1.1.0-SHA256SUMS.txt` records the SHA-256
+`build-release/CrescentHawksInception-1.1.1-SHA256SUMS.txt` records the SHA-256
 of both package files and is intentionally kept beside the package directory.
 With `asset_directory=.`, both files may be copied into an original game
 installation. A relative or absolute path may instead keep program and data

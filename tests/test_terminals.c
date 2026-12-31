@@ -97,7 +97,8 @@ int main(void) {
             MechPartsCacheFound=(uint8_t)flagValues[parts];
             HPGTransmitter(location?1:3,location?14:4);
             unsigned success=flagValues[power]!=0 && white==1 && flagValues[parts]!=0;
-            check(MessageBoxOpen==TRUE && scripts==success && boxes==!success && keys==!success);
+            unsigned failure=success?0u:1u;
+            check(MessageBoxOpen==TRUE && scripts==success && boxes==failure && keys==failure);
             check(TransmittedCacheFound==(success?TRUE:0x8888));
             if(success) check(lastScript==Bld_WinScene);
             else if(!flagValues[power]) check(strstr(text,"power to these terminals"));

@@ -4,6 +4,17 @@ All notable preservation releases are documented here. This project uses
 semantic release numbers for its own reconstructed source and host layer; they
 do not identify an original DOS release.
 
+## 1.1.1 - 2026-12-31
+
+- Automated Windows x64 and Linux x86-64 packaging. The release workflow
+  tests Debug and Release builds on both platforms and checks the Nix build
+  before attaching the downloads.
+- Added archive checks for the runtime files and executable version. The
+  uploader verifies the release tag and refuses to overwrite a different
+  file with the same name.
+- Fixed a signedness warning in the terminal test that stopped builds with
+  Visual Studio 2026. No gameplay changes since 1.1.0.
+
 ## 1.1.0 - 2026-10-20
 
 - Added Linux x86-64 downloads alongside the Windows x64 runtime package.
